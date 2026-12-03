@@ -1,0 +1,12 @@
+.venv-image-to-psd/
+__pycache__/
+.env
+.env.*
+*.pem
+*.key
+work/*
+outputs/
+image-api.local.json
+.psd2live-mcp/
+/work/
+/outputs/
