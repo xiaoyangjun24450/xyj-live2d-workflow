@@ -14,7 +14,7 @@
 从项目根目录运行，无需命令行参数：
 
 ```bash
-.venv-image-to-psd/bin/python .agents/skills/image-to-psd/scripts/generate_image.py
+.venv-image-to-psd/Scripts/python .claude/skills/image-to-psd/scripts/generate_image.py   # Linux: bin/python
 ```
 
 依赖为 `openai`。脚本分别调用 Images 的生成/编辑接口，支持 base64 和 URL 图片响应。第三方接口兼容性以实际调用为准；失败时不自动更换接口或重复请求。不要打印、提交或把本地配置复制进报告，反馈 API 错误时隐去凭据与签名链接。

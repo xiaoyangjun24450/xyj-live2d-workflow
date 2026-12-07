@@ -7,7 +7,7 @@
 从项目根目录运行以下脚本只查询当前工程和失败模块，不启动或改变服务：
 
 ```bash
-python3 .agents/skills/psd2live-motion-review/scripts/mcp_workflow.py
+.venv-image-to-psd/Scripts/python .claude/skills/psd2live-motion-review/scripts/mcp_workflow.py   # Linux: .venv-image-to-psd/bin/python
 ```
 
 首次会缓存固定版本的官方 `mcp_proxy.py`，后续无需下载。连接文件只放 `endpoint`、`token`，不输出凭据。`Client.edit` 自动获取最新 state；`Client.call` 自动等待后台任务并返回 `(data, images)`。不要再次手写 JSON-RPC、轮询和图片解码。
@@ -17,7 +17,7 @@ python3 .agents/skills/psd2live-motion-review/scripts/mcp_workflow.py
 ```python
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path('.agents/skills/psd2live-motion-review/scripts').resolve()))
+sys.path.insert(0, str(Path('.claude/skills/psd2live-motion-review/scripts').resolve()))
 from mcp_workflow import connect, contracts, render_poses
 
 with connect() as client:
@@ -66,12 +66,31 @@ client.edit('object_edit_appearance', edits=[{
 - **生成器管理的关键形不能 copy**：先改生成器自身设置；确需精修时查询 `modifier_apply_plan(id, scope='prefix')` 的 `can_apply/blockers`，处理真实阻碍并保存检查点后再固化。固化后重读 ID、轴和默认值，再分批修改。不要默认固化全部或把所有非中立形抹成默认形。
 - **查询 settings 返回契约错误**：本次 `workspace_inspect(scope='settings')` 报 `drawOrderStep: unknown field`。是当前版本的返回契约问题；查看 `modifier_stack` 和目标对象继续定位，不反复重试同一查询，也不把错误当作工程损坏。
 
+## 已踩过的坑（眼口修复，PSD2Live 3.9）
+
+| 现象 / 报错 | 原因 | 直接这样做 |
+| --- | --- | --- |
+| 半闭眼时虹膜被削成一片、眼皮成硬黑楔、头轮廓出缺口 | eye 模块在 EyeOpen 中间值把眼白压扁 | `face_fixes.py`：眼白 `reset all_keys` 取消压扁，闭眼图透明度在 0.3→0.55 之间切换 |
+| 闭嘴线上方有虚线、嘴周有色块 | 闭嘴线层带肤色补丁，补丁边缘变形 | `clean_face_parts.py --line`：只留嘴缝 |
+| 微张嘴时出现两条嘴、嘴角黑色撕裂 | 闭嘴线不消失；小开口形状被模块挤出尖角 | `face_fixes.py`：嘴线淡出、张嘴淡入；0.05/0.25/0.5 用完全张嘴形状 `paste` 后 `rig_deform scale` 压扁 |
+| 去掉张嘴毛边后，闭嘴时露出一条嘴缝 | 原来靠肤色毛边遮住压扁后的张嘴图 | 张嘴图在 MouthOpenY=0 透明度设 0（同上脚本） |
+| `project_reload_psd` 报“已有图层被删除” | 图层按序号对应，中间插层等于改了结构 | 新层只追加在 PSD 末尾，再用 `layer_reorder`/绘制顺序调整 |
+| 往眼睛变形器下导入网格后 eye 模块 failed（`SHARED_FRAME`），眨眼/视线参数消失 | 生成的眼部框架不允许放手动网格 | 不要往生成的眼部变形器里放东西；`layer_delete` 删掉即恢复 |
+| 把网格挂到上一级脸部变形器，转头时与眼球错位成重影 | 眼部变形器有自己的转头关键形 | 需要跟眼球走的像素（如眼皮边）留在眼白层里 |
+| `keyform_apply set` 报 `KEY_INCOMPLETE` | key 必须写全该对象所有几何轴 | 按 `workspace_inspect(target)` 的 `axes` 列出全部组合逐个写 |
+| `seed` 返回 applied False、没有新关键帧 | seed 只在已有关键帧上取值 | 用 `author_axis` 加关键帧，位移给极小值（如 `[0, 0.0005]`）；零位移视为无变化 |
+| `multi_key` 报“no keyform matches”，或只写进了 0 和 1 | 透明度写进单独轨道，第一次写入决定轨道有哪些关键帧 | 透明度用 `set` 在每个几何组合上写（`face_fixes.set_opacity`）；`ranges` 里的小数先转 float32 |
+| `view_render_poses` 报 poses 长度超限 | 一次最多 9 个姿态 | 分两张图 |
+| `author_axis` 一次 shapes 太多 | 上限 64 | 分批（脚本按 60 一批） |
+| `author_axis` 报 `position deltas size mismatch: expected N, got 2N` | 网格被重载重建后顶点数与旧关键形不一致（本角色闭眼图 86/172） | 不再给它加新关键帧，改用已有关键帧（如 eye 模块自带的 0.433）写透明度；确需新关键帧时先 `keyform_apply reset all_keys` 或重建该层网格 |
+| 重载 PSD 后 `mouth.interior-depth` failed | 张嘴网格被重建过 | 本角色不影响画面，可忽略；记录即可 |
+
 ## 动作与交付
 
 只为已有参数创建曲线，范围取实际工程；循环动作核对末值、首值及衔接速度。短促眨眼应包含闭眼时刻，不能只取均匀样本。输入控制轨迹经 `view_sample_motion` 验证，已有完整 clip 用导出 GIF/序列帧检查。
 
 ```bash
-.venv-image-to-psd/bin/python .agents/skills/psd2live-motion-review/scripts/review_gifs.py
+.venv-image-to-psd/Scripts/python .claude/skills/psd2live-motion-review/scripts/review_gifs.py
 ```
 
 脚本依赖 Pillow、NumPy；无需命令行参数，默认读取 `outputs/动作预览/`。输出每个 GIF 的重点帧拼图和统计。统计仅辅助发现突变：首尾差小于最大相邻帧差不等于循环自然，静止不动也会得到低差异。

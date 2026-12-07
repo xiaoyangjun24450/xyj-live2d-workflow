@@ -9,7 +9,7 @@ description: 将动漫或手绘角色原画拆成用于 2.5D 动画的标准 19 
 
 - 本项目使用独立的 `scripts/generate_image.py` 生图脚本，从项目根目录的 `image-api.local.json` 读取 `base_url` 和 `api_key`；模型及素材参数在脚本顶部设置，不自动切换服务或模型。
 - 首次需要生图时，先阅读 [API 配置与生图脚本](references/project-image-api.md)。未配置时请用户在本地文件填写，不在聊天中索取或打印密钥，不复用其他服务的凭据。
-- Python 环境使用项目根目录的 `.venv-image-to-psd/bin/python`。中间素材放在 `work/`，最终 PSD 放在 `outputs/`。
+- Python 环境使用项目根目录的 `.venv-image-to-psd/Scripts/python`（Windows；Linux 为 `bin/python`），Windows 下加 `PYTHONIOENCODING=utf-8`。中间素材放在 `work/`，最终 PSD 放在 `outputs/`。
 
 保留画风、颜色、姿势、位置和画布大小。只交付分层 PSD，标准为 19 层。部件参考图、透明 PNG 和审核预览只用于制作和检查。默认仅保留原画嘴型，不自动加入五元音。缺失部件保留为空层。需要让手与道具分别移动、且有前后交错遮挡时，按部件规范使用可选的 20 层布局。
 
@@ -33,6 +33,18 @@ description: 将动漫或手绘角色原画拆成用于 2.5D 动画的标准 19 
 10. 自查发现问题时，定位到串层、误裁、遮挡缺失或格式转换。修正部件源或出错的导出环节，重新导出 PSD，重读新文件，复验修复区域、相邻层及原位合成。先检查已有部件参考图是否能用于补形，必要时按规范调用 ImageGen 生成局部候选。现有 PSD 若为唯一可编辑源，保留各层的像素、蒙版和坐标再修复。
 11. 用户报告缺层或碎片时读取 [兼容性排查](references/compatibility.md)。不同解析器读取成功不等于目标动画软件已验证；不把缺蒙版说成未经确认的唯一根因。
 12. 按当前文件规范保存 PSD；修复已有文件保留其持久化身份。只提供 PSD，简述生成式补形、仍有疑点的部位和目标软件验证的实际限度。不附带内部 QA、临时 PNG、脚本或原画，除非用户要求。
+
+## 绑定副本的五官规则（给 PSD2Live 用）
+
+- 绑定副本按控制需要拆左右：`eyewhite-l/r`、`irides-l/r`、`eye close-l/r`、`facedetail mouth line`（闭嘴线）、`mouth open`（张嘴）。
+- 闭嘴线层**只放嘴缝**，不要带肤色补丁；张嘴层**不要带肤色毛边**；眼白不能有灰斑。拆好后统一跑：
+
+  ```bash
+  <python> .claude/skills/image-to-psd/scripts/clean_face_parts.py --src work/<角色>/rig --dst work/<角色>/rig     --face face.png --line "mouth.png" --open "mouth open.png" --eyewhite eyewhite-l.png eyewhite-r.png
+  ```
+- `--src` 与 `--dst` 可以相同：脚本会先把原图备份到 `<src>/_before_clean/`，重复运行总是从备份重新处理。张嘴层边缘保留约 1px 软边是有意的（防锯齿），不是毛边残留。脸层嘴部补洞条纹只做轻度抹平，若仍明显，局部手修或重画脸层。
+- 需要跟眼球一起动的像素（眼皮边、眼包轮廓）留在眼白层里，不要拆成单独图层：PSD2Live 不允许在生成的眼部变形器里放额外网格。
+- 闭眼图要能完全盖住睁眼的眼白和虹膜，眨眼靠透明度切换。
 
 ## 面向动作的局部素材修复
 

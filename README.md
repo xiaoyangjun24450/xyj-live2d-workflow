@@ -2,17 +2,17 @@
 
 本项目保留两个技能：
 
-- `.agents/skills/image-to-psd/`：原有 PSD 拆层流程，生图改用独立 Python 脚本。
-- `.agents/skills/psd2live-motion-review/`：PSD2Live MCP 操作、动态审核、问题修复及复验。
+- `.claude/skills/image-to-psd/`：原有 PSD 拆层流程，生图改用独立 Python 脚本。
+- `.claude/skills/psd2live-motion-review/`：PSD2Live MCP 操作、动态审核、问题修复及复验。
 
 ## 生图
 
 在项目根目录 `image-api.local.json` 填写 `base_url` 和 `api_key`。该文件不提交；新环境从 `image-api.example.json` 复制。默认沿用原接口，按需更改。
 
-在 `.agents/skills/image-to-psd/scripts/generate_image.py` 顶部填写模型、提示词、参考图和输出路径，再执行：
+在 `.claude/skills/image-to-psd/scripts/generate_image.py` 顶部填写模型、提示词、参考图和输出路径，再执行：
 
 ```bash
-.venv-image-to-psd/bin/python .agents/skills/image-to-psd/scripts/generate_image.py
+.venv-image-to-psd/Scripts/python .claude/skills/image-to-psd/scripts/generate_image.py
 ```
 
 脚本依赖 `openai`，无需命令行参数。PSD 导出依赖保持原样。PSD2Live 默认使用无界面 MCP 服务；连接信息在被 Git 忽略的 `.psd2live-mcp/connection.local.json`，独立工作区在 `.psd2live-mcp/store/`。服务不会自动开机启动，连接设置见新技能，不与生图配置混用。
