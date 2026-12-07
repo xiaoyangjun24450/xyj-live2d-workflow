@@ -9,20 +9,28 @@ description: 把已导出的 Live2D moc3 模型打成 dsh-Go「伙伴房间」�
 
 ## 一步完成
 
+按[项目目录约定](../live2d-workflow/SKILL.md#项目与目录)，从当前角色项目目录运行；打包暂存放 `work/dshgo/`，ZIP 放 `output/`。
+
 ```bash
-<python> .claude/skills/dshgo-companion-pack/scripts/pack_dshgo.py \
-  --model-dir outputs/Live2D模型 --name <显示名> --slug <英文名> --out outputs/dshgo伙伴/<英文名>-dshgo.zip \
-  --zones-from-psd outputs/<角色>_rig.psd
+<python> <技能目录>/dshgo-companion-pack/scripts/pack_dshgo.py \
+  --model-dir output/Live2D模型 --name <显示名> --slug <英文名> --out output/dshgo伙伴/<英文名>-dshgo.zip \
+  --zones-from-psd output/<角色>_rig.psd
 ```
 
 `--zones-from-psd` 按图层实际像素（alpha）自动算触摸区：head = 头顶到双眼中线，face = 双眼中线到脸层底，body = 脸层底到腿层顶，legs = 腿层顶到脚底。角色结构特殊时改用 `--canvas-height <画布高> --zones head:上-下,face:上-下,...` 手写（画布像素纵坐标）。注意 PSD 图层常是全画布大小，`layer.bbox` 会得到整张画布，必须按 alpha 算。
 
-- Windows 下 `<python>` 是 `.venv-image-to-psd/Scripts/python`，加 `PYTHONIOENCODING=utf-8` 避免中文乱码。
+- Windows 下加 `PYTHONIOENCODING=utf-8` 避免中文乱码。
 - 表情按文件名/显示名自动映射到应用情绪（smile→happy/smug、shy、sad→sad/worried、angry、surprised…）；映射不到的表情仍会出现在应用的「动作与表情」页。
 - 默认丢弃 `Blink` 动作组：应用自己眨眼，留着会多出一个“Blink”动作。`idle` 开头的动作应用默认不开，这是正常的。
 - 脚本输出 JSON 摘要（moc 版本、sha256、情绪、触摸区）；任何一条导入规则不满足会直接报错并说明原因。
 
-- 不写 `framing`/`mark`/`actions` 时应用用默认取景、默认表情符号位置和内置 12 个动作；真机上取景不对再用 `--framing zoom,y`、`--mark x,y` 重打。
+- 不写 `framing`/`mark`/`actions` 时应用用默认取景、默认表情符号位置和当前舞台已有动作（文档列出的 `wave` 不保证有默认实现）；真机上取景不对再用 `--framing zoom,y`、`--mark x,y` 重打。
+
+## 动作配置与触发
+
+涉及自定义动作、情绪或触摸反馈时，读[触发与定制边界](../live2d-workflow/references/dshgo-actions.md#实际触发与定制边界)。配置触摸区域不等于修改触发映射。
+
+当前 `pack_dshgo.py` 会重建 `character.json`，不保留源目录的自定义 `actions`，情绪也只是按名称推断。需求包含自定义曲线、精确情绪配置或尾巴登记时，须将确认配置写入打包暂存目录后重新自检、压缩并检查 ZIP 内实际内容，或针对需求补充打包支持；不能声称现脚本会自动保留。重新运行脚本会重建暂存目录，避免丢掉补充配置。
 
 ## 交付时说明
 

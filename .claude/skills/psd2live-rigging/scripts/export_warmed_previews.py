@@ -12,7 +12,7 @@ CLIP_IDS = []  # 填写当前工程中需要导出的真实动作 ID，不使用
 WARMUP_CYCLES = 1
 FPS = 24
 SIZE = 768
-OUTPUT_DIR = PROJECT_DIR / "outputs/动作预览"
+OUTPUT_DIR = PROJECT_DIR / "output/动作预览"
 TEMP_DIR = PROJECT_DIR / "work/motion-review/warmed"
 
 

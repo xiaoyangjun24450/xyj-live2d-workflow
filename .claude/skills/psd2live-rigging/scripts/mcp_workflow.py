@@ -8,10 +8,12 @@ from pathlib import Path
 from urllib.request import urlopen
 
 
-PROJECT_DIR = Path(__file__).resolve().parents[4]
-CONNECTION_FILE = PROJECT_DIR / ".psd2live-mcp/connection.local.json"
+# 从角色项目目录运行，让各项目的素材与输出互不混用。
+PROJECT_DIR = Path.cwd()
+MCP_DIR = PROJECT_DIR / ".psd2live-mcp"  # 已有共享服务时改为其配置目录绝对路径。
+CONNECTION_FILE = MCP_DIR / "connection.local.json"
 REVIEW_DIR = PROJECT_DIR / "work/motion-review"
-CLIENT_FILE = PROJECT_DIR / ".psd2live-mcp/cache/mcp_proxy.py"
+CLIENT_FILE = MCP_DIR / "cache/mcp_proxy.py"
 # 固定本次验证过的上游版本，避免每次下载 main 后行为悄悄变化。
 CLIENT_COMMIT = "7de53d671756aa5c7765f74238e8542e6ba31b29"
 CLIENT_SHA256 = "ae6df5898bc9927f2fbad6ce93f22ff14430210164cf080ea5395a093686692c"

@@ -8,21 +8,22 @@ from urllib.request import urlopen
 from openai import OpenAI
 
 
-PROJECT_DIR = Path(__file__).resolve().parents[4]
+# 从角色项目目录运行，让各项目的素材与输出互不混用。
+PROJECT_DIR = Path.cwd()
 CONFIG_FILE = PROJECT_DIR / "image-api.local.json"
 
-# 直接修改这些变量；有参考图时走编辑接口，否则走文生图接口。
+# 参数也可由项目任务脚本赋值；有参考图时编辑，否则文生图。
 MODEL = "gpt-image-2"
 PROMPT = "绘制一张正面站立的动漫角色立绘，背景纯色，完整保留人物。"
-INPUT_IMAGE = None  # 例如 PROJECT_DIR / "work/naifu/reference.png"
-OUTPUT_IMAGE = PROJECT_DIR / "work/generated.png"
+INPUT_IMAGE = None  # 例如 PROJECT_DIR / "work/reference.png"
+OUTPUT_IMAGE = PROJECT_DIR / "work/character-art/candidate-01.png"
 SIZE = "1024x1024"
 
 
 def main():
     config = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
     if not config["base_url"] or not config["api_key"]:
-        raise SystemExit("请先在 image-api.local.json 填写 base_url 和 api_key。")
+        raise SystemExit("请先在 CONFIG_FILE 指定的本地文件填写 base_url 和 api_key。")
 
     # 禁用自动重试，避免生图超时后不知情地重复提交付费请求。
     with OpenAI(base_url=config["base_url"], api_key=config["api_key"],

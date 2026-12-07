@@ -1,11 +1,11 @@
 """把 Cubism moc3 导出目录打成 dsh-Go「伙伴房间」可直接导入的角色压缩包，并按官方规则自检。
 
-用法（项目根目录）：
-    <python> .claude/skills/dshgo-companion-pack/scripts/pack_dshgo.py \
-        --model-dir outputs/Live2D模型 --name 奶蛙 --slug naifu --out outputs/dshgo伙伴/naifu-dshgo.zip \
+用法（当前角色项目目录）：
+    <python> <技能目录>/dshgo-companion-pack/scripts/pack_dshgo.py \
+        --model-dir output/Live2D模型 --name 奶蛙 --slug naifu --out output/dshgo伙伴/naifu-dshgo.zip \
         --canvas-height 1536 --zones head:235-300,face:300-600,body:600-1121,legs:1121-1445
 --zones 用画布像素纵坐标（上-下），脚本换算成 from/to = y / 画布高。不给就不写 zones（应用用默认区）。
-也可用 --zones-from-psd outputs/<角色>_rig.psd 自动算（按 face/eyewhite/topwear/legwear/footwear 的实际像素范围）。
+也可用 --zones-from-psd output/<角色>_rig.psd 自动算（按 face/eyewhite/topwear/legwear/footwear 的实际像素范围）。
 可选：--drop-motions Blink（默认丢弃，应用自己眨眼）  --mark 0.3,0.7  --framing 1.0,0
 """
 import argparse

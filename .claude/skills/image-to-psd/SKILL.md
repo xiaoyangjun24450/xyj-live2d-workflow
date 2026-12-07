@@ -5,11 +5,11 @@ description: 将动漫或手绘角色原画拆成用于 2.5D 动画的标准 19 
 
 # image-to-psd
 
-## 本项目生图配置
+## 输入与工具
 
-- 本项目使用独立的 `scripts/generate_image.py` 生图脚本，从项目根目录的 `image-api.local.json` 读取 `base_url` 和 `api_key`；模型及素材参数在脚本顶部设置，不自动切换服务或模型。
-- 首次需要生图时，先阅读 [API 配置与生图脚本](references/project-image-api.md)。未配置时请用户在本地文件填写，不在聊天中索取或打印密钥，不复用其他服务的凭据。
-- Python 环境使用项目根目录的 `.venv-image-to-psd/Scripts/python`（Windows；Linux 为 `bin/python`），Windows 下加 `PYTHONIOENCODING=utf-8`。中间素材放在 `work/`，最终 PSD 放在 `outputs/`。
+- 以用户确认的基准原画为拆层源，结合 `input/action-poses/` 的动作代表帧规划遮挡余量和所需补形；代表帧不是同坐标部件，不能直接叠入基准 PSD。输入缺少或需要整体设计时先用 [live2d-character-art](../live2d-character-art/SKILL.md)。不把未经确认的候选直接拆层。
+- 部件参考和局部补画统一使用 [live2d-image-gen](../live2d-image-gen/SKILL.md)，本技能只决定补什么及如何验收，不另存接口脚本或配置说明。
+- 按[项目目录约定](../live2d-workflow/SKILL.md#项目与目录)从 `<项目>` 运行；素材放 `work/parts/`，PSD 放 `output/`。Python 和技能脚本使用实际绝对路径，Windows 加 `PYTHONIOENCODING=utf-8`。
 
 保留画风、颜色、姿势、位置和画布大小。只交付分层 PSD，标准为 19 层。部件参考图、透明 PNG 和审核预览只用于制作和检查。默认仅保留原画嘴型，不自动加入五元音。缺失部件保留为空层。需要让手与道具分别移动、且有前后交错遮挡时，按部件规范使用可选的 20 层布局。
 
@@ -24,8 +24,8 @@ description: 将动漫或手绘角色原画拆成用于 2.5D 动画的标准 19 
 7. 用全画布同坐标的透明部件 PNG，通过 `psd-png` 直接导出 PSD。已有合格的分层 SVG 可以作为输入，通过 `psd` 转成 PSD。按需安装 `pillow numpy psd-tools`，读取 SVG 输入时还需 `cairosvg`。
 
    ```bash
-   python <skill_root>/scripts/layered_assets.py psd-png parts.json character.psd --report qa.json
-   python <skill_root>/scripts/layered_assets.py psd existing.svg character.psd --report qa.json
+   python <skill_root>/scripts/layered_assets.py psd-png work/parts.json output/character.psd --report work/qa.json
+   python <skill_root>/scripts/layered_assets.py psd work/existing.svg output/character.psd --report work/qa.json
    ```
 
 8. 为每个部件保留独立的 RGBA 像素层与同尺寸灰度蒙版。像素 alpha 保留原有边缘和半透明材质，蒙版只标记像素是否属于该层的可见覆盖范围（alpha 大于零为 255，其余为 0）。导出后重读，核对有效像素、alpha、蒙版及合成。保留空层。PSD 像素与蒙版均可单独编辑。
@@ -34,17 +34,7 @@ description: 将动漫或手绘角色原画拆成用于 2.5D 动画的标准 19 
 11. 用户报告缺层或碎片时读取 [兼容性排查](references/compatibility.md)。不同解析器读取成功不等于目标动画软件已验证；不把缺蒙版说成未经确认的唯一根因。
 12. 按当前文件规范保存 PSD；修复已有文件保留其持久化身份。只提供 PSD，简述生成式补形、仍有疑点的部位和目标软件验证的实际限度。不附带内部 QA、临时 PNG、脚本或原画，除非用户要求。
 
-## 绑定副本的五官规则（给 PSD2Live 用）
-
-- 绑定副本按控制需要拆左右：`eyewhite-l/r`、`irides-l/r`、`eye close-l/r`、`facedetail mouth line`（闭嘴线）、`mouth open`（张嘴）。
-- 闭嘴线层**只放嘴缝**，不要带肤色补丁；张嘴层**不要带肤色毛边**；眼白不能有灰斑。拆好后统一跑：
-
-  ```bash
-  <python> .claude/skills/image-to-psd/scripts/clean_face_parts.py --src work/<角色>/rig --dst work/<角色>/rig     --face face.png --line "mouth.png" --open "mouth open.png" --eyewhite eyewhite-l.png eyewhite-r.png
-  ```
-- `--src` 与 `--dst` 可以相同：脚本会先把原图备份到 `<src>/_before_clean/`，重复运行总是从备份重新处理。张嘴层边缘保留约 1px 软边是有意的（防锯齿），不是毛边残留。脸层嘴部补洞条纹只做轻度抹平，若仍明显，局部手修或重画脸层。
-- 需要跟眼球一起动的像素（眼皮边、眼包轮廓）留在眼白层里，不要拆成单独图层：PSD2Live 不允许在生成的眼部变形器里放额外网格。
-- 闭眼图要能完全盖住睁眼的眼白和虹膜，眨眼靠透明度切换。
+绑定副本的左右眼、闭眼和嘴型规则由 [psd2live-rigging](../psd2live-rigging/references/face-parts.md) 维护；标准拆层不自动套用绑定副本布局。
 
 ## 面向动作的局部素材修复
 
@@ -53,7 +43,7 @@ description: 将动漫或手绘角色原画拆成用于 2.5D 动画的标准 19 
 1. 读取原部件、角色参考和问题姿态，明确要修的是杂线/边缘、闭眼或张嘴轮廓、遮挡余量还是侧面结构。已有像素和蒙版足以修正时直接编辑；需要新造型或缺失结构时使用项目生图脚本。素材存在但动作不自然，同样可以触发重画。
 2. 生成时带上角色参考和局部上下文，说明目标动作、修改区域，以及需要保持的画风、颜色、线宽、比例和连接位置。先做一个局部候选；生成结果需实际检查，不能假定已经透明或与原图对齐。
 3. 保留原素材，将候选对齐到原画布坐标；检查 Alpha、边缘、相邻部件覆盖和新增表情的开闭过渡需求。补画范围以目标动作所需为限，不用生成结果覆盖无关部位。
-4. 给动作审核流程提供候选 PNG、对应图层和坐标/偏移说明，必要时更新 PSD 副本。由 psd2live-motion-review 在已有工程中增量替换或接入，保留可用绑定，并检查中间形与组合动作。仅完成素材检查时，不宣称动态问题已修复；候选未改善动作则保留旧版并记录原因。
+4. 给动作审核流程提供候选 PNG、对应图层和坐标/偏移说明，必要时更新 PSD 副本。由 psd2live-rigging 在已有工程中增量替换或接入，再由 psd2live-motion-review 复验，保留可用绑定，并检查中间形与组合动作。仅完成素材检查时，不宣称动态问题已修复；候选未改善动作则保留旧版并记录原因。
 
 ## PNG 输入清单
 

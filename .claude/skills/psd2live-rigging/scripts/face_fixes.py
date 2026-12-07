@@ -5,9 +5,9 @@
 2. 嘴：闭嘴线随张嘴淡出，张嘴图在 0 时隐藏、微张时淡入。
 3. 小开口嘴型：0.05/0.25/0.5 的形状改为“完全张嘴形状按比例压扁”，避免嘴角撕裂。
 
-用法（项目根目录）：
-    <python> .claude/skills/psd2live-motion-review/scripts/face_fixes.py            # 应用并出两张小检查图
-    <python> .claude/skills/psd2live-motion-review/scripts/face_fixes.py --dry      # 只打印会改什么
+用法（当前角色项目目录）：
+    <python> <技能目录>/psd2live-rigging/scripts/face_fixes.py            # 应用并出两张小检查图
+    <python> <技能目录>/psd2live-rigging/scripts/face_fixes.py --dry      # 只打印会改什么
     可选：--skip blink,mouth,shape  --line <闭嘴网格名> --open <张嘴网格名>  --size 900
 需要先有闭眼图层（名称含 "eye close"）和张嘴图层（含 "mouth open"）。没有就跳过对应步骤并说明。
 """

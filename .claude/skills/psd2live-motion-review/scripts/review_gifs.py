@@ -8,8 +8,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 
-PROJECT_DIR = Path(__file__).resolve().parents[4]
-INPUT_DIR = PROJECT_DIR / "outputs/动作预览"
+# 从当前角色项目读取预览，审核证据也保存到同一项目。
+PROJECT_DIR = Path.cwd()
+INPUT_DIR = PROJECT_DIR / "output/动作预览"
 OUTPUT_DIR = PROJECT_DIR / "work/motion-review/gif-review"
 UNIFORM_SAMPLES = 12
 TOP_CHANGES = 3

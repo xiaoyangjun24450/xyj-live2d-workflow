@@ -6,8 +6,8 @@
 - 眼白有灰色斑块（抠掉虹膜后的补洞痕迹）：按眼白自身明暗重新平滑上色；接近肤色的眼皮边保留原色。
 另外把脸层闭嘴线所在区域的横向补洞条纹抹平。肤色自动取脸层中位色。
 
-用法（项目根目录）：
-    <python> .claude/skills/image-to-psd/scripts/clean_face_parts.py --src work/<角色>/rig --dst work/<角色>/rig \
+用法（当前角色项目目录）：
+    <python> <技能目录>/image-to-psd/scripts/clean_face_parts.py --src work/rig --dst work/rig \
         --face face.png --line mouth.png --open "mouth open.png" --eyewhite eyewhite-l.png eyewhite-r.png
 任一参数可省略，只处理给出的层。--src 与 --dst 相同时会先把原图备份到 <src>/_before_clean/。
 """

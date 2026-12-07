@@ -1,6 +1,6 @@
 """一次连接执行一个片段文件，减少每轮重复写连接代码。片段里可直接用：
 c（已连接客户端）、ROOT（项目根）、J(x)（截断打印）、objects、render_poses、capture、contracts、preflight。
-用法：<python> .claude/skills/psd2live-motion-review/scripts/run_snippet.py work/<角色>/s_xxx.py
+用法：<python> <技能目录>/psd2live-rigging/scripts/run_snippet.py work/s_xxx.py
 把“查询→修改→渲染验证”写进同一个片段，一轮完成，不要拆成多次调用。"""
 import json
 import sys

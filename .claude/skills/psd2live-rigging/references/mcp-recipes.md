@@ -4,10 +4,10 @@
 
 ## 复用入口
 
-从项目根目录运行以下脚本只查询当前工程和失败模块，不启动或改变服务：
+从当前角色项目目录运行（Python 和脚本使用实际绝对路径）以下脚本只查询当前工程和失败模块，不启动或改变服务：
 
 ```bash
-.venv-image-to-psd/Scripts/python .claude/skills/psd2live-motion-review/scripts/mcp_workflow.py   # Linux: .venv-image-to-psd/bin/python
+<python> <技能目录>/psd2live-rigging/scripts/mcp_workflow.py   # Linux: .venv-image-to-psd/bin/python
 ```
 
 首次会缓存固定版本的官方 `mcp_proxy.py`，后续无需下载。连接文件只放 `endpoint`、`token`，不输出凭据。`Client.edit` 自动获取最新 state；`Client.call` 自动等待后台任务并返回 `(data, images)`。不要再次手写 JSON-RPC、轮询和图片解码。
@@ -17,7 +17,7 @@
 ```python
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path('.claude/skills/psd2live-motion-review/scripts').resolve()))
+sys.path.insert(0, str(Path('/实际技能目录/psd2live-rigging/scripts').resolve()))
 from mcp_workflow import connect, contracts, render_poses
 
 with connect() as client:
@@ -90,9 +90,9 @@ client.edit('object_edit_appearance', edits=[{
 只为已有参数创建曲线，范围取实际工程；循环动作核对末值、首值及衔接速度。短促眨眼应包含闭眼时刻，不能只取均匀样本。输入控制轨迹经 `view_sample_motion` 验证，已有完整 clip 用导出 GIF/序列帧检查。
 
 ```bash
-.venv-image-to-psd/Scripts/python .claude/skills/psd2live-motion-review/scripts/review_gifs.py
+<python> <技能目录>/psd2live-motion-review/scripts/review_gifs.py
 ```
 
-脚本依赖 Pillow、NumPy；无需命令行参数，默认读取 `outputs/动作预览/`。输出每个 GIF 的重点帧拼图和统计。统计仅辅助发现突变：首尾差小于最大相邻帧差不等于循环自然，静止不动也会得到低差异。
+脚本依赖 Pillow、NumPy；无需命令行参数，默认读取 `output/动作预览/`。输出每个 GIF 的重点帧拼图和统计。统计仅辅助发现突变：首尾差小于最大相邻帧差不等于循环自然，静止不动也会得到低差异。
 
 文件名/ID 应在最终批量导出前定好。若使用 `object_convert_id`，以对象表中的真实 ID 建立明确映射并复核冲突；不要假设所有 modifier ID 都能按同一种十六进制格式解码。导出后检查 `.model3.json` 的贴图、物理和动作引用；本次导出把所有动作归到 Idle，按交付用途整理分组。保存重开、一次原生采样和最终文件完整性检查通过后，不重复做无变化的验证。
