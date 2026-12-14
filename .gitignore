@@ -4,10 +4,15 @@ __pycache__/
 .env.*
 *.pem
 *.key
-work/*
 outputs/
 image-api.local.json
 .psd2live-mcp/
-/work/
-/outputs/
 PSD2Live-3.9.0-windows-x64-portable
+
+# 角色项目的输入素材、制作过程和交付文件只保留在本地。
+/input/
+/work/
+/output/
+/*/input/
+/*/work/
+/*/output/
